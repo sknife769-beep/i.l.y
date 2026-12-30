@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Алые розы</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #0d0d10;
+      color: #f3eff2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      text-align: center;
+      padding: 2px 0 4px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .header .sub {
+      font-size: 11px;
+      color: #9e96a0;
+      margin-bottom: 2px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .window {
+      background: #141418;
+      border: 1px solid #2a2830;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #1b1a20;
+      border-bottom: 1px solid #2a2830;
+      font-size: 12px;
+      color: #c7c1ca;
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .title-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #e4dee8;
+    }
+    .title-meta {
+      font-size: 11px;
+      color: #8f8794;
+      font-family: ui-monospace, monospace;
+    }
+    .code-box {
+      height: 145px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #dcd6e0;
+      background: #111115;
+      scroll-behavior: smooth;
+    }
+    .code-box::-webkit-scrollbar { width: 5px; }
+    .code-box::-webkit-scrollbar-thumb { background: #33303a; border-radius: 4px; }
+    .line { display: flex; gap: 10px; white-space: pre-wrap; word-break: break-word; }
+    .ln { color: #56505e; min-width: 24px; text-align: right; user-select: none; }
+    .kw { color: #c792ea; }
+    .fn { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .num { color: #f78c6c; }
+    .cm { color: #ff8fb1; font-weight: 600; }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: #070709;
+      touch-action: none;
+      cursor: grab;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #141418;
+      border-top: 1px solid #24222a;
+      font-size: 11px;
+      color: #8f8794;
+      gap: 8px;
+    }
+    .btn-small {
+      background: #22202a;
+      color: #e6e0ea;
+      border: 1px solid #353240;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-small:hover { background: #2d2a37; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #18171d;
+      border: 1px solid #2a2830;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #2a2733;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .circle-btn.primary { background: #e04d72; }
+    .circle-btn:hover { filter: brightness(1.12); }
+    .time {
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      color: #c7c1ca;
+      min-width: 76px;
+    }
+    .progress {
+      flex: 1;
+      height: 5px;
+      background: #2f2c38;
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #e04d72;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="sub">Для тебя</div>
+      <h1>Алые розы</h1>
+    </div>
+
+    <div class="window">
+      <div class="titlebar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        </div>
+        <span class="title-name">bouquet.py</span>
+        <span class="title-meta">Python</span>
+      </div>
+      <div class="code-box" id="codeBox"></div>
+    </div>
+
+    <div class="window">
+      <div class="titlebar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        </div>
+        <span class="title-name">ascii_edit.py</span>
+        <span class="title-meta">LIVE 3D</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="scene"></canvas>
+      </div>
+      <div class="canvas-hint">
+        <button class="btn-small" id="resetView" type="button">Сброс вида</button>
+        <span>Вращай пальцем или мышью</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="circle-btn primary" id="playBtn" type="button" title="Старт / Пауза">▶</button>
+      <button class="circle-btn" id="replayBtn" type="button" title="Сначала">↻</button>
+      <span class="time" id="timeLabel">0:00 / 0:21</span>
+      <div class="progress" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="circle-btn" id="muteBtn" type="button" title="Звук">🔊</button>
+    </div>
+  </div>
+
+  <audio id="bgm" src="musicc.mp3" preload="auto"></audio>
+
+  <script>
+    const MUSIC_START_SEC = 0;
+    const DURATION = 21.0;
+    const FINAL_MESSAGE = "Я люблю тебя моя кошечка";
+    const MESSAGE_PARTS = [
+      "Пока",
+      "Пока — дышу",
+      "Пока — дышу — целую",
+      FINAL_MESSAGE
+    ];
+
+    const CODE_LINES = [
+      [340, `<span class="kw">return</span> result`],
+      [341, `<span class="cm"># ${MESSAGE_PARTS[0]}</span>`],
+      [342, `<span class="kw">def</span> <span class="fn">make_bouquet</span>(g, species, colors, count=<span class="num">9</span>):`],
+      [343, `  wrap=(<span class="num">210</span>, <span class="num">170</span>, <span class="num">140</span>), ribbon=(<span class="num">190</span>, <span class="num">80</span>, <span class="num">100</span>)`],
+      [344, `  axes = dome(count)`],
+      [345, `  <span class="kw">for</span> i, axis <span class="kw">in</span> <span class="fn">enumerate</span>(axes):`],
+      [346, `<span class="cm"># ${MESSAGE_PARTS[1]}</span>`],
+      [347, `    scale = rng.uniform(<span class="num">.91</span>, <span class="num">1.09</span>)`],
+      [348, `    o = axis * <span class="num">1.43</span>`],
+      [349, `    g.<span class="fn">stalk</span>(o, axis, st, end, i, leaf_count=<span class="num">3</span>)`],
+      [350, `    g.<span class="fn">flowerbase</span>(o, axis, scale, end)`],
+      [351, `    col = colors[i % <span class="fn">len</span>(colors)]`],
+      [352, `<span class="cm"># ${MESSAGE_PARTS[2]}</span>`],
+      [353, `    <span class="kw">if</span> sp == <span class="str">'rose'</span>: g.<span class="fn">rose</span>(o, axis, scale, col)`],
+      [354, `    <span class="kw">elif</span> sp == <span class="str">'peony'</span>: g.<span class="fn">peony</span>(o, axis, scale, col)`],
+      [355, `  g.<span class="fn">wrap</span>(style=<span class="str">'kraft'</span>, width=<span class="num">2.32</span>)`],
+      [356, `  g.<span class="fn">ribbon</span>(<span class="num">3.85</span>, <span class="str">'satin'</span>)`],
+      [357, `<span class="cm"># ${MESSAGE_PARTS[3]}</span>`],
+      [358, `  g.<span class="fn">particles</span>(<span class="num">170</span>, (<span class="num">255</span>, <span class="num">192</span>, <span class="num">226</span>), <span class="num">.50</span>)`],
+      [359, `  <span class="kw">return</span> g.<span class="fn">render_3d</span>()`]
+    ];
+
+    const codeBox = document.getElementById("codeBox");
+    let shownLines = 0;
+
+    function updateCode(t) {
+      const target = Math.min(CODE_LINES.length, Math.max(2, Math.floor((t / DURATION) * CODE_LINES.length) + 1));
+      if (target !== shownLines) {
+        shownLines = target;
+        codeBox.innerHTML = CODE_LINES.slice(0, target).map(
+          ([n, html]) => `<div class="line"><span class="ln">${n}</span><span>${html}</span></div>`
+        ).join("");
+        codeBox.scrollTop = codeBox.scrollHeight;
+      }
+    }
+
+    const points = [];
+    const rng = (seed) => {
+      let s = seed % 2147483647;
+      return () => (s = s * 16807 % 2147483647) / 2147483647;
+    };
+    const rand = rng(42);
+    const chars = "@#%*+=-:.";
+
+    const stemCount = 11;
+    for (let s = 0; s < stemCount; s++) {
+      const spread = (s / (stemCount - 1) - 0.5) * 0.85;
+      const depth = (rand() - 0.5) * 0.5;
+      for (let i = 0; i < 36; i++) {
+        const k = i / 35;
+        const x = spread * k * 0.72 + Math.sin(k * 2 + s) * 0.03;
+        const y = 1.15 - k * 1.65;
+        const z = depth * k * 0.72;
+        points.push({ x, y, z, r: 65, g: 165 + Math.floor(rand() * 45), b: 78, ch: "|#*"[i % 3], phase: 0.0, dur: 0.22, kind: "stem" });
+      }
+    }
+
+    for (let i = 0; i < 480; i++) {
+      const k = rand();
+      const angle = rand() * Math.PI * 2;
+      const radius = 0.14 + k * (0.86 + Math.sin(angle * 3) * 0.08);
+      const y = 0.55 - k * 1.05;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius * 0.85;
+      const shade = 42 + Math.floor(k * 36 + rand() * 14);
+      points.push({
+        x, y: y + 0.12, z,
+        r: shade + 8, g: shade, b: shade + 6,
+        ch: chars[Math.floor(rand() * 5)],
+        phase: 0.22, dur: 0.24, kind: "wrap"
+      });
+    }
+
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 75; i++) {
+        const t = rand() * Math.PI * 2;
+        const rad = 0.26 * Math.sin(t);
+        const x = side * (0.12 + Math.abs(Math.cos(t)) * 0.28);
+        const y = 0.58 + rad * 0.45 + (rand() - 0.5) * 0.03;
+        const z = 0.22 + (rand() - 0.5) * 0.06;
+        points.push({ x, y, z, r: 232, g: 112 + Math.floor(rand() * 35), b: 145, ch: "#@*"[i % 3], phase: 0.45, dur: 0.15, kind: "ribbon" });
+      }
+      for (let i = 0; i < 38; i++) {
+        const k = i / 37;
+        points.push({
+          x: side * (0.06 + k * 0.22) + (rand() - 0.5) * 0.03,
+          y: 0.62 + k * 0.34,
+          z: 0.24 + (rand() - 0.5) * 0.03,
+          r: 215, g: 95, b: 128,
+          ch: "#*", phase: 0.48, dur: 0.15, kind: "ribbon"
+        });
+      }
+    }
+
+    const roseCenters = [];
+    for (let i = 0; i < 15; i++) {
+      const phi = Math.acos(1 - (i + 0.5) / 16 * 0.72);
+      const theta = i * 2.39996;
+      const rad = 0.56 + (rand() - 0.5) * 0.16;
+      roseCenters.push({
+        cx: Math.sin(phi) * Math.cos(theta) * rad * 1.15,
+        cy: -0.58 + Math.cos(phi) * -0.45 + (rand() - 0.5) * 0.08,
+        cz: Math.sin(phi) * Math.sin(theta) * rad * 0.95
+      });
+    }
+    roseCenters.forEach(({ cx, cy, cz }) => {
+      for (let p = 0; p < 55; p++) {
+        const a = p * 0.52 + rand() * 0.2;
+        const r = 0.04 + (p / 55) * 0.20;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a * 2) * 0.05 + (rand() - 0.5) * 0.06;
+        const z = cz + Math.sin(a) * r;
+        const bright = 0.55 + (p / 55) * 0.45;
+        points.push({
+          x, y, z,
+          r: Math.floor((180 + rand() * 75) * bright),
+          g: Math.floor((22 + rand() * 48) * bright),
+          b: Math.floor((48 + rand() * 52) * bright),
+          ch: "@#%*+"[Math.floor(rand() * 5)],
+          phase: 0.20 + rand() * 0.18, dur: 0.25, kind: "rose"
+        });
+      }
+    });
+
+    for (let i = 0; i < 65; i++) {
+      const a = rand() * Math.PI * 2;
+      const dist = 0.9 + rand() * 0.65;
+      points.push({
+        x: Math.cos(a) * dist,
+        y: (rand() - 0.5) * 1.9,
+        z: Math.sin(a) * dist,
+        r: 255, g: 205 + Math.floor(rand() * 50), b: 225,
+        ch: "*+."[Math.floor(rand() * 3)],
+        phase: 0.35 + rand() * 0.2, dur: 0.2, kind: "spark",
+        speed: 0.4 + rand() * 0.8
+      });
+    }
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const wrap = document.getElementById("canvasWrap");
+    let cw = 0, ch = 0, dpr = 1;
+    let rotY = 0, rotX = -0.12;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = wrap.clientWidth;
+      ch = wrap.clientHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    wrap.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; wrap.setPointerCapture(e.pointerId); });
+    wrap.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.01;
+      rotX = Math.max(-0.8, Math.min(0.6, rotX + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    wrap.addEventListener("pointerup", () => { dragging = false; });
+
+    document.getElementById("resetView").addEventListener("click", () => { rotY = 0; rotX = -0.12; });
+
+    const audio = document.getElementById("bgm");
+    const playBtn = document.getElementById("playBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const timeLabel = document.getElementById("timeLabel");
+    const progressFill = document.getElementById("progressFill");
+    const progressBar = document.getElementById("progressBar");
+
+    let playing = true;
+    let elapsed = 0;
+    let lastFrame = performance.now();
+    let audioCtx = null, chimeTimer = null, chimeStep = 0, mutedUI = false, mp3Ok = false;
+    const notes = [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392];
+
+    audio.addEventListener("canplaythrough", () => { mp3Ok = true; });
+    audio.addEventListener("error", () => { mp3Ok = false; });
+
+    function beep(on) {
+      clearInterval(chimeTimer);
+      chimeTimer = null;
+      if (!on || mutedUI || mp3Ok) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const tick = () => {
+        if (!playing || mutedUI || mp3Ok) return;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.value = notes[chimeStep++ % notes.length];
+        g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.46);
+      };
+      tick();
+      chimeTimer = setInterval(tick, 420);
+    }
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `0:${String(s).padStart(2, "0")}`;
+    }
+
+    function setPlayingUI(on) {
+      playing = on;
+      playBtn.textContent = on ? "❚❚" : "▶";
+    }
+
+    playBtn.onclick = async () => {
+      const next = !playing;
+      setPlayingUI(next);
+      if (next) {
+        try {
+          audio.currentTime = MUSIC_START_SEC;
+          await audio.play();
+          mp3Ok = true;
+        } catch {
+          mp3Ok = false;
+          beep(true);
+        }
+      } else {
+        audio.pause();
+        beep(false);
+      }
+    };
+
+    replayBtn.onclick = async () => {
+      elapsed = 0; shownLines = 0; chimeStep = 0;
+      setPlayingUI(true);
+      try {
+        audio.currentTime = MUSIC_START_SEC;
+        await audio.play();
+        mp3Ok = true;
+      } catch {
+        mp3Ok = false;
+        beep(true);
+      }
+    };
+
+    muteBtn.onclick = () => {
+      mutedUI = !mutedUI;
+      audio.muted = mutedUI;
+      muteBtn.textContent = mutedUI ? "🔇" : "🔊";
+      beep(playing && !mutedUI);
+    };
+
+    progressBar.addEventListener("click", (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const k = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      elapsed = k * DURATION;
+      updateCode(elapsed);
+      try { audio.currentTime = elapsed; } catch {}
+    });
+
+    function drawFinalMessage(alpha, now) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      const pulse = 0.96 + Math.sin(now * 0.003) * 0.04;
+      const yShift = (1 - alpha) * 18;
+
+      const grad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, Math.max(cw, ch) * 0.42);
+      grad.addColorStop(0, `rgba(224, 77, 114, ${0.24 * alpha})`);
+      grad.addColorStop(1, "rgba(7, 7, 9, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const fontSize = Math.max(20, Math.min(34, Math.floor(cw * 0.068)));
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.shadowColor = "rgba(255, 120, 165, 0.75)";
+      ctx.shadowBlur = 18;
+
+      const words = FINAL_MESSAGE.split(" ");
+      const line1 = words.slice(0, 3).join(" ");
+      const line2 = words.slice(3).join(" ");
+
+      const cy = ch / 2 + yShift;
+      ctx.scale(pulse, pulse);
+      const inv = 1 / pulse;
+      ctx.fillStyle = "#fff5f8";
+      ctx.fillText(line1, (cw / 2) * inv, (cy - fontSize * 0.65) * inv);
+      ctx.fillStyle = "#ff9ebb";
+      ctx.fillText(line2, (cw / 2) * inv, (cy + fontSize * 0.65) * inv);
+      ctx.restore();
+    }
+
+    function render(now) {
+      const dt = (now - lastFrame) / 1000;
+      lastFrame = now;
+      if (playing) {
+        elapsed = Math.min(DURATION, elapsed + dt);
+        if (!dragging) rotY += dt * 0.42;
+      }
+      const norm = elapsed / DURATION;
+      timeLabel.textContent = `${fmt(elapsed)} / ${fmt(DURATION)}`;
+      progressFill.style.width = `${norm * 100}%`;
+      updateCode(elapsed);
+
+      ctx.fillStyle = "#070709";
+      ctx.fillRect(0, 0, cw, ch);
+
+      const fadeOut = norm > 0.76 ? Math.max(0, 1 - (norm - 0.76) / 0.14) : 1;
+      const textAlpha = norm > 0.82 ? Math.min(1, (norm - 0.82) / 0.14) : 0;
+
+      if (fadeOut > 0.01) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const scale = Math.min(cw, ch) * 0.42;
+        const cx = cw / 2, cy = ch * 0.56 + (1 - fadeOut) * 65;
+
+        const projected = [];
+        for (const p of points) {
+          const localP = (norm - p.phase) / p.dur;
+          if (localP <= 0) continue;
+          const vis = Math.min(1, localP) * fadeOut;
+
+          let py = p.y;
+          if (p.kind === "spark") py += Math.sin(now * 0.002 * p.speed + p.x * 4) * 0.08;
+
+          const x1 = p.x * cosY - p.z * sinY;
+          const z1 = p.x * sinY + p.z * cosY;
+          const y2 = py * cosX - z1 * sinX;
+          const z2 = py * sinX + z1 * cosX;
+
+          const persp = 3.2 / (3.2 + z2);
+          projected.push({
+            sx: cx + x1 * scale * persp,
+            sy: cy + y2 * scale * persp,
+            z: z2,
+            persp,
+            vis,
+            p
+          });
+        }
+
+        projected.sort((a, b) => b.z - a.z);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const item of projected) {
+          const { sx, sy, persp, vis, p } = item;
+          const sz = Math.max(8, Math.round(12 * persp));
+          ctx.font = `bold ${sz}px ui-monospace, monospace`;
+          ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${vis.toFixed(2)})`;
+          ctx.fillText(p.ch, sx, sy);
+        }
+      }
+
+      drawFinalMessage(textAlpha, now);
+      requestAnimationFrame(render);
+    }
+
+    setPlayingUI(true);
+    updateCode(0);
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
